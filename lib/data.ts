@@ -158,6 +158,16 @@ export const projects: Project[] = [
 
 export const more = [
   {
+    name: "Lead pipeline (Python)",
+    text: "Incremental ETL: cleans lead exports from four messy sources and groups them into people with union-find (2,000 rows to 1,128 people), then serves a call queue over FastAPI. Postgres, Docker, CI, 100 pytest tests.",
+    href: "https://github.com/kartik8567/lead-pipeline",
+  },
+  {
+    name: "RAG support bot (Python)",
+    text: "FastAPI chatbot with hybrid retrieval: Postgres full-text and pgvector merged by rank fusion, cited answers over SSE, tool calls, and a retrieval eval on 50 labelled questions. Docker, CI, 74 pytest tests.",
+    href: "https://github.com/kartik8567/rag-support-bot",
+  },
+  {
     name: "Content Studio",
     text: "Next.js 16 app that exports designs to PNG and PDF entirely in the browser, with a rules-based copy linter.",
     href: "https://github.com/kartik8567/content-studio",
