@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Spotlight } from "@/components/Spotlight";
 import { site } from "@/lib/data";
 import "./globals.css";
 
@@ -24,10 +25,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0c0e" },
-  ],
+  themeColor: "#070b14",
+  colorScheme: "dark",
 };
 
 const person = {
@@ -39,18 +38,20 @@ const person = {
   email: `mailto:${site.email}`,
   address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressCountry: "IN" },
   sameAs: [site.github, site.linkedin],
-  knowsAbout: ["Node.js", "PostgreSQL", "React", "Next.js", "TypeScript", "Claude API", "RAG", "Docker"],
+  knowsAbout: ["Node.js", "PostgreSQL", "React", "Next.js", "TypeScript", "LLM applications", "RAG", "Docker"],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body className="min-h-dvh font-sans">
+        <div className="backdrop" aria-hidden="true" />
+        <Spotlight />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
         />
-        {children}
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );

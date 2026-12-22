@@ -10,7 +10,7 @@ export const site = {
   resume: "/Kartik_Kuhar_Resume.pdf",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://kartikkuhar.vercel.app",
   description:
-    "Full-stack and backend developer in New Delhi. I build production systems in Node.js, TypeScript, Python, PostgreSQL and Docker: a RAG chatbot on the Claude API, a sales CRM, lead and WhatsApp pipelines, and Bahi, an offline-first GST billing app.",
+    "Full-stack and backend developer in New Delhi. I build production systems in Node.js, TypeScript, Python, PostgreSQL and Docker: an LLM-powered RAG chatbot, a sales CRM, lead and WhatsApp pipelines, and Bahi, an offline-first GST billing app.",
 };
 
 export type Impact = { figure: string; label: string; where: string };
@@ -22,6 +22,7 @@ export const impact: Impact[] = [
   { figure: "Days → seconds", label: "content production time, doing the work of 4 full-time interns", where: "AI content pipeline, DeepThought" },
   { figure: "80%", label: "less manual data entry after automating CRM workflows", where: "CRM automation, DeepThought" },
   { figure: "80% → 100%", label: "of the chatbot's test conversations answered correctly", where: "RAG chatbot, 360DT" },
+  { figure: "15%", label: "of 130 visitor chats turned into sales leads with a verified phone number, in 6 weeks", where: "RAG chatbot, 360DT" },
   { figure: "7–12 s → 3 s", label: "median chatbot reply time, at about ₹0.09 a message", where: "RAG chatbot, 360DT" },
   { figure: "2.5×", label: "lead-intake throughput after fixing an index bottleneck; 0 errors under load", where: "Lead Engine" },
   { figure: "330+", label: "automated tests across the five projects below, all against real databases", where: "Every project" },
@@ -33,6 +34,7 @@ export type Job = {
   dates: string;
   note?: string;
   points: string[];
+  tags: string[];
 };
 
 export const work: Job[] = [
@@ -41,13 +43,15 @@ export const work: Job[] = [
     role: "Full-Stack Developer",
     dates: "Jul – Dec 2026",
     points: [
-      "Built the company's RAG chatbot on the Claude API, replacing the paid chat tool the website used before. It retrieves from 5,600+ chunks crawled from 470+ pages of the site, ranks them with BM25, streams replies over Server-Sent Events, and uses tool calls to show course cards, add to cart, book callbacks and save leads.",
+      "Built the company's LLM-powered RAG chatbot from scratch, replacing a paid chat tool that cost about ₹5,700 a month. It retrieves from 5,600+ chunks crawled from 470+ pages of the site, ranks them with BM25, streams replies over Server-Sent Events, and uses tool calls to show course cards, add to cart, book callbacks and save leads.",
       "Raised the chatbot's evaluation score from 35/44 to 47/47 and cut its median reply from 7–12 s to about 3 s, at about ₹0.09 a message. Every prompt change is checked against the evaluation set before it ships.",
+      "In its first 6 weeks the chatbot handled 130 visitor conversations and turned 15% of them into sales leads with a verified phone number, sent straight to the sales team.",
       "Built Sales Desk, the mobile-first CRM that replaced a 10-tab Google Sheet for the sales team. In its first week, calls logged per day rose 51% (37 → 56), the share logged live during the shift went from 12% to 75%, and 99% of entries now carry a structured call outcome the manager can report on.",
       "Unified website, Meta ads, chatbot and webinar leads into one pipeline. About half of the 1,832 raw records were repeats of the same 903 people, so merging them means each person gets one call, and the call queue rebuilds every 15 minutes.",
       "Shipped the WhatsApp Business Cloud API integration (shared inbox, verified webhooks, templates, automatic opt-out on STOP), Razorpay checkout, and email and WhatsApp follow-ups that check bounces and unsubscribes at send time.",
       "Prototyped a secure class-recording platform in Next.js and PHP: OTP login, signed play tokens, AES-128 encrypted HLS streaming and watermarks, so recordings can be watched but not downloaded.",
     ],
+    tags: ["Node.js", "TypeScript", "PostgreSQL", "RAG", "LLMs", "Next.js", "PHP", "WhatsApp Cloud API", "Razorpay", "Docker"],
   },
   {
     company: "DeepThought CultureTech Ventures",
@@ -60,6 +64,7 @@ export const work: Job[] = [
       "Built an internal platform with a company-wide ticketing system, so teams stopped tracking work by hand.",
       "Wrote lead-generation scrapers for about 558 DSIR-recognised SMEs, with circuit breakers and session handling, and designed a pipeline that sends a weekly competitor report.",
     ],
+    tags: ["Python", "Automation", "Web scraping", "CRM workflows", "AI pipelines"],
   },
 ];
 
@@ -129,10 +134,10 @@ export const projects: Project[] = [
       "The chatbot from my 360DT work, rebuilt as a standalone production service: it answers from a company's own content, cites its sources, recommends courses and hands warm leads to sales.",
     points: [
       "Hybrid retrieval: BM25 and 384-dimension bge-small embeddings in pgvector (HNSW index), merged with reciprocal rank fusion. Embeddings run locally in the container, so there are no embedding API costs.",
-      "Measured, not guessed: on 50 visitor-style questions, vector search puts the right passage in the prompt 100% of the time, against 92% for keywords alone. The 43-conversation chat evaluation passes 42 with a rule-based test model, and runs against Claude before every prompt change.",
+      "Measured, not guessed: on 50 visitor-style questions, vector search puts the right passage in the prompt 100% of the time, against 92% for keywords alone. The 43-conversation chat evaluation passes 42 with a rule-based test model, and runs against the production model before every prompt change.",
       "Streaming replies, tool calling, prompt caching, rate limiting, a background worker and 79 tests against a real Postgres database.",
     ],
-    stack: "Node.js, PostgreSQL, pgvector, Claude API, transformers.js, Docker",
+    stack: "Node.js, PostgreSQL, pgvector, LLM API, transformers.js, Docker",
     image: { src: "/images/chatbot.png", alt: "Chat widget recommending a course with a course card", width: 1280, height: 820 },
     links: [{ label: "Code", href: "https://github.com/kartik8567/ai-website-chatbot" }],
   },
@@ -194,7 +199,7 @@ export const skills: [string, string][] = [
   ["Backend", "Node.js, Express, FastAPI, Flask, PHP, REST APIs, webhooks, Server-Sent Events, background workers and job queues, Redis, JWT, OAuth and OTP auth"],
   ["Databases", "PostgreSQL (schema design, migrations, indexing, transactions, row locking, LISTEN/NOTIFY), pgvector, SQLite, MySQL, MongoDB"],
   ["Frontend", "React, Next.js, HTML, CSS, Tailwind CSS, Progressive Web Apps, IndexedDB"],
-  ["AI", "Claude and OpenAI APIs, RAG (BM25, embeddings, pgvector, rank fusion), tool calling, structured outputs, evaluation sets, TensorFlow, scikit-learn, OpenCV"],
+  ["AI", "LLM application development, RAG (BM25, embeddings, pgvector, rank fusion), tool calling, structured outputs, evaluation sets, TensorFlow, scikit-learn, OpenCV"],
   ["DevOps", "Docker, Docker Compose, AWS (EC2, S3, ECS, RDS, Lambda), Google Cloud, Vercel, GitHub Actions CI/CD, Nginx, Linux, Kubernetes basics"],
   ["Testing", "node:test, Supertest, Vitest, pytest, PHPUnit, load testing with autocannon"],
   ["Tools", "Git, GitHub, Postman, Jira, Agile/Scrum"],

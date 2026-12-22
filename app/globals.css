@@ -1,26 +1,15 @@
 @import "tailwindcss";
 
-/* Two neutral themes that follow the system setting, one accent for focus and selection. */
+/* One dark theme: deep navy background, soft slate text, a teal-to-indigo accent. */
 :root {
-  --bg: #ffffff;
-  --fg: #18181b;
-  --muted: #5b5b66;
-  --faint: #8a8a95;
-  --line: #e7e7ea;
-  --soft: #f6f6f7;
-  --accent: #1d4ed8;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0c0c0e;
-    --fg: #ececef;
-    --muted: #a1a1aa;
-    --faint: #71717a;
-    --line: #2a2a2e;
-    --soft: #161619;
-    --accent: #7aa2ff;
-  }
+  --bg: #070b14;
+  --fg: #e6edf7;
+  --muted: #94a3b8;
+  --faint: #64748b;
+  --line: #1e293b;
+  --soft: #0f1626;
+  --accent: #5eead4;
+  --accent-2: #818cf8;
 }
 
 @theme inline {
@@ -31,12 +20,14 @@
   --color-line: var(--line);
   --color-soft: var(--soft);
   --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 html {
-  color-scheme: light dark;
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -44,20 +35,112 @@ body {
   color: var(--fg);
 }
 
+/* A faint grid and two colour glows behind everything. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 600px at 0% 0%, rgba(94, 234, 212, 0.07), transparent 60%),
+    radial-gradient(900px 700px at 100% 100%, rgba(129, 140, 248, 0.08), transparent 60%),
+    linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--bg);
+}
+
+/* The glow that follows the cursor; Spotlight.tsx sets --x and --y. */
+.spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(560px circle at var(--x, 50%) var(--y, -20%), rgba(94, 234, 212, 0.075), transparent 75%);
+}
+
+.gradient-text {
+  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 ::selection {
-  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  background: rgba(94, 234, 212, 0.28);
+  color: #fff;
 }
 
 a.link {
   color: var(--fg);
   text-decoration: underline;
-  text-decoration-color: var(--line);
+  text-decoration-color: rgba(94, 234, 212, 0.4);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  transition: text-decoration-color 120ms ease;
+  transition: text-decoration-color 150ms ease, color 150ms ease;
 }
 a.link:hover {
-  text-decoration-color: var(--fg);
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--accent);
+  background: rgba(94, 234, 212, 0.09);
+  border: 1px solid rgba(94, 234, 212, 0.14);
+}
+
+.card {
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(15, 22, 38, 0.85), rgba(10, 15, 27, 0.85));
+  border-radius: 1rem;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.card:hover {
+  border-color: rgba(94, 234, 212, 0.3);
+  box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.06), 0 18px 50px -20px rgba(94, 234, 212, 0.18);
+}
+
+/* Sections fade up as they scroll into view, where the browser supports scroll-driven animations. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+  .fade-in {
+    animation: fade-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 :focus-visible {
