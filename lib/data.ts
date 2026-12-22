@@ -25,7 +25,7 @@ export const impact: Impact[] = [
   { figure: "15%", label: "of 130 visitor chats turned into sales leads with a verified phone number, in 6 weeks", where: "RAG chatbot, 360DT" },
   { figure: "7–12 s → 3 s", label: "median chatbot reply time, at about ₹0.09 a message", where: "RAG chatbot, 360DT" },
   { figure: "2.5×", label: "lead-intake throughput after fixing an index bottleneck; 0 errors under load", where: "Lead Engine" },
-  { figure: "330+", label: "automated tests across the five projects below, all against real databases", where: "Every project" },
+  { figure: "330+", label: "automated tests across my projects, most against real databases", where: "Every project" },
 ];
 
 export type Job = {
@@ -159,6 +159,28 @@ export const projects: Project[] = [
       { label: "Code", href: "https://github.com/kartik8567/bahi" },
     ],
   },
+  {
+    slug: "signalmind",
+    name: "SignalMind: smart traffic lights that read the road",
+    summary:
+      "My B.Tech project, rebuilt. Junctions run on fixed timers that give every road 60 seconds of green, but traffic is not even: one road is jammed in the morning, the opposite one in the evening, and all four are equal in the afternoon. SignalMind reads the queue on each road from a camera and sets every green from what it sees.",
+    points: [
+      "YOLOv5 counts the vehicles queued on each approach, weighted by passenger car units (a bus counts as three cars), and ignores pedestrians. OpenCV maps each lane polygon on the camera view to its road.",
+      "A PyTorch CNN rates each road empty, low, medium or high from one camera crop, a cheap fallback when vehicles overlap: 94.6% accuracy on 1,200 unseen frames.",
+      "The adaptive controller gives each road just enough green to clear its queue plus expected arrivals (10 to 90 s), learns arrival rates online and skips empty roads.",
+      "A second-by-second junction simulator, shaped by real weekday traffic counts (UCI, 34,501 hourly records), compares it with a fixed 60 s timer and a Webster-tuned fixed plan on identical traffic. 22 tests, Docker and CI.",
+    ],
+    results: [
+      { figure: "−68%", label: "average wait vs a fixed 60 s timer (92.7 → 30.0 s)" },
+      { figure: "−46%", label: "average wait vs a Webster-tuned fixed plan" },
+      { figure: "79 → 29", label: "longest queue on one road, vehicles" },
+      { figure: "94.6%", label: "density CNN accuracy on unseen frames" },
+    ],
+    resultsNote: "Measured in simulation over 5 weekdays, not at a live junction.",
+    stack: "Python, YOLOv5, PyTorch, OpenCV, Docker, GitHub Actions",
+    image: { src: "/images/signalmind.png", alt: "Chart of average wait per vehicle by hour: fixed timer, tuned fixed plan and SignalMind", width: 1300, height: 546 },
+    links: [{ label: "Code", href: "https://github.com/kartik8567/signalmind" }],
+  },
 ];
 
 export const more = [
@@ -199,7 +221,7 @@ export const skills: [string, string][] = [
   ["Backend", "Node.js, Express, FastAPI, Flask, PHP, REST APIs, webhooks, Server-Sent Events, background workers and job queues, Redis, JWT, OAuth and OTP auth"],
   ["Databases", "PostgreSQL (schema design, migrations, indexing, transactions, row locking, LISTEN/NOTIFY), pgvector, SQLite, MySQL, MongoDB"],
   ["Frontend", "React, Next.js, HTML, CSS, Tailwind CSS, Progressive Web Apps, IndexedDB"],
-  ["AI", "LLM application development, RAG (BM25, embeddings, pgvector, rank fusion), tool calling, structured outputs, evaluation sets, TensorFlow, scikit-learn, OpenCV"],
+  ["AI", "LLM application development, RAG (BM25, embeddings, pgvector, rank fusion), tool calling, structured outputs, evaluation sets, PyTorch, CNNs, YOLOv5, OpenCV, TensorFlow, scikit-learn"],
   ["DevOps", "Docker, Docker Compose, AWS (EC2, S3, ECS, RDS, Lambda), Google Cloud, Vercel, GitHub Actions CI/CD, Nginx, Linux, Kubernetes basics"],
   ["Testing", "node:test, Supertest, Vitest, pytest, PHPUnit, load testing with autocannon"],
   ["Tools", "Git, GitHub, Postman, Jira, Agile/Scrum"],
