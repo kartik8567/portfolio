@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Spotlight } from "@/components/Spotlight";
 import { site } from "@/lib/data";
 import "./globals.css";
 
@@ -25,9 +24,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070b14",
-  colorScheme: "dark",
+  themeColor: "#0b0b0c",
 };
+
+// Runs before the page paints, so a visitor who chose the light theme never sees a dark flash.
+const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
 
 const person = {
   "@context": "https://schema.org",
@@ -43,15 +44,14 @@ const person = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
       <body className="min-h-dvh font-sans">
-        <div className="backdrop" aria-hidden="true" />
-        <Spotlight />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
         />
-        <div className="relative z-10">{children}</div>
+        {children}
       </body>
     </html>
   );

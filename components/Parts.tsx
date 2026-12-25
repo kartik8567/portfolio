@@ -4,16 +4,16 @@ import type { ReactNode } from "react";
 import type { Job, Project } from "@/lib/data";
 import { site } from "@/lib/data";
 
-export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+export function Section({ id, title, lead, children }: { id: string; title: string; lead?: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-16 pt-24 first:pt-0 lg:scroll-mt-24">
-      <h2
-        id={`${id}-title`}
-        className="sticky top-0 z-20 -mx-6 mb-8 bg-bg/80 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-fg backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none"
-      >
-        <span className="text-accent">/</span> {title}
-      </h2>
-      <div className="reveal">{children}</div>
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-14 border-t border-line py-16 sm:py-20">
+      <div className="mb-10 max-w-2xl">
+        <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
+          {title}
+        </h2>
+        {lead ? <p className="mt-3 leading-relaxed text-muted">{lead}</p> : null}
+      </div>
+      {children}
     </section>
   );
 }
@@ -33,106 +33,152 @@ export function SmartLink({ href, children, className = "link" }: { href: string
   );
 }
 
-export function Arrow({ className = "" }: { className?: string }) {
+// A result such as "12% → 75%": the old value is dimmed so the new one reads first.
+export function Figure({ value }: { value: string }) {
+  const parts = value.split(" → ");
+  if (parts.length !== 2) return <>{value}</>;
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" className={className}>
-      <path d="M5 11 11 5M6 5h5v5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <>
+      <span className="text-faint">{parts[0]}</span>
+      <span aria-hidden="true" className="px-[0.3em] text-faint">
+        →
+      </span>
+      <span className="sr-only"> to </span>
+      {parts[1]}
+    </>
+  );
+}
+
+// Numbers in a ruled grid: the cells share hairlines instead of sitting in separate boxes.
+export function ResultGrid({
+  items,
+  size = "sm",
+  columns,
+}: {
+  items: { figure: string; label: string; where?: string }[];
+  size?: "sm" | "lg";
+  columns: string;
+}) {
+  return (
+    <dl className={`grid border-l border-t border-line ${columns}`}>
+      {items.map((m) => (
+        <div key={m.figure + m.label} className={`border-b border-r border-line ${size === "lg" ? "p-5 sm:p-7" : "p-4 sm:p-5"}`}>
+          <dt
+            className={`font-semibold tracking-tight tabular-nums text-fg ${size === "lg" ? "text-[1.75rem] leading-9 sm:text-[2rem]" : "text-xl"}`}
+          >
+            <Figure value={m.figure} />
+          </dt>
+          <dd className={`leading-snug text-muted ${size === "lg" ? "mt-3 text-[0.95rem]" : "mt-1.5 text-sm"}`}>{m.label}</dd>
+          {m.where ? <dd className="mt-3 font-mono text-xs text-faint">{m.where}</dd> : null}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" className="transition-transform group-open:rotate-90">
+      <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-export function Pills({ items }: { items: string[] }) {
+const summaryClass =
+  "inline-flex cursor-pointer list-none items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm font-medium text-fg transition-colors hover:border-faint";
+
+function Points({ items, className = "" }: { items: string[]; className?: string }) {
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Technologies">
-      {items.map((t) => (
-        <li key={t} className="pill">
-          {t}
+    <ul className={`list-disc pl-5 text-[0.94rem] leading-relaxed text-muted marker:text-faint ${className}`}>
+      {items.map((p) => (
+        <li key={p} className="pl-1">
+          {p}
         </li>
       ))}
     </ul>
   );
 }
 
-export function WorkEntry({ job }: { job: Job }) {
+// "Sales Desk: the CRM a sales team works from" becomes a short title and a line under it.
+function splitName(name: string): [string, string | null] {
+  const at = name.indexOf(": ");
+  if (at === -1) return [name, null];
+  const rest = name.slice(at + 2);
+  return [name.slice(0, at), rest.charAt(0).toUpperCase() + rest.slice(1)];
+}
+
+export function ProjectEntry({ project, index }: { project: Project; index: number }) {
+  const [title, tagline] = splitName(project.name);
+  const flip = index % 2 === 1;
   return (
-    <article className="card group grid gap-4 p-6 sm:grid-cols-[110px_1fr] sm:gap-6">
-      <p className="pt-1 font-mono text-[0.7rem] uppercase tracking-wider text-faint">{job.dates}</p>
-      <div>
-        <h3 className="font-semibold leading-snug">
-          {job.role} <span className="text-accent">·</span> <span className="text-muted">{job.company}</span>
-        </h3>
-        {job.note ? <p className="mt-0.5 text-sm text-faint">{job.note}</p> : null}
-        <ul className="mt-4 space-y-2.5 text-[0.92rem] leading-relaxed text-muted">
-          {job.points.map((p) => (
-            <li key={p} className="relative pl-5 before:absolute before:left-0 before:top-[0.6em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-accent/60">
-              {p}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-5">
-          <Pills items={job.tags} />
+    <article className="py-14 first:pt-0 last:pb-0">
+      <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-12">
+        <div className={`lg:col-span-5 ${flip ? "lg:order-2" : ""}`}>
+          <h3 className="text-2xl font-semibold tracking-tight">{title}</h3>
+          {tagline ? <p className="mt-1 text-[1.05rem] text-fg/85">{tagline}</p> : null}
+          <p className="mt-4 leading-relaxed text-muted">{project.summary}</p>
+          <p className="mt-5 font-mono text-xs leading-5 text-faint">{project.stack}</p>
+          <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+            {project.links.map((l) => (
+              <SmartLink key={l.href} href={l.href}>
+                {l.label === "Code" ? "Code on GitHub" : l.label}
+              </SmartLink>
+            ))}
+          </p>
         </div>
+        <figure className={`overflow-hidden rounded-xl border border-line bg-soft lg:col-span-7 ${flip ? "lg:order-1" : ""}`}>
+          <Image
+            src={project.image.src}
+            alt={project.image.alt}
+            width={project.image.width}
+            height={project.image.height}
+            sizes="(min-width: 1024px) 620px, 100vw"
+            className="h-auto w-full"
+          />
+        </figure>
       </div>
+
+      {project.results ? (
+        <div className="mt-9">
+          <ResultGrid items={project.results} columns="grid-cols-2 lg:grid-cols-4" />
+          {project.resultsNote ? <p className="mt-3 text-sm text-faint">{project.resultsNote}</p> : null}
+        </div>
+      ) : null}
+
+      <details className="group mt-6" open={index === 0}>
+        <summary className={summaryClass}>
+          <Chevron />
+          How it is built
+        </summary>
+        <Points items={project.points} className="mt-5 grid gap-x-14 gap-y-3 lg:grid-cols-2" />
+      </details>
     </article>
   );
 }
 
-export function ProjectEntry({ project, index }: { project: Project; index: number }) {
-  const main = project.links[0];
+export function WorkEntry({ job }: { job: Job }) {
+  const first = job.points.slice(0, 4);
+  const rest = job.points.slice(4);
   return (
-    <article className="card group overflow-hidden">
-      <div className="relative overflow-hidden border-b border-line bg-soft">
-        <Image
-          src={project.image.src}
-          alt={project.image.alt}
-          width={project.image.width}
-          height={project.image.height}
-          sizes="(min-width: 1024px) 640px, 100vw"
-          className="h-auto max-h-[360px] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-        />
-        <span className="absolute right-4 top-4 rounded-full border border-white/10 bg-bg/70 px-2.5 py-1 font-mono text-[0.7rem] text-fg backdrop-blur">
-          {String(index + 1).padStart(2, "0")}
-        </span>
+    <article className="grid gap-x-12 gap-y-4 border-t border-line py-10 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[200px_1fr]">
+      <div>
+        <p className="font-mono text-sm text-muted">{job.dates}</p>
+        {job.note ? <p className="mt-1 text-sm text-faint">{job.note}</p> : null}
       </div>
-      <div className="p-6">
-        <h3 className="text-lg font-semibold leading-snug">
-          <SmartLink href={main.href} className="inline-flex items-baseline gap-1.5 transition-colors hover:text-accent">
-            {project.name}
-            <Arrow className="translate-y-px transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </SmartLink>
-        </h3>
-        <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">{project.summary}</p>
-        {project.results ? (
-          <>
-            <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {project.results.map((m) => (
-                <div key={m.figure} className="rounded-xl border border-line bg-bg/60 p-3">
-                  <dt className="gradient-text text-lg font-bold tracking-tight">{m.figure}</dt>
-                  <dd className="mt-1 text-xs leading-snug text-muted">{m.label}</dd>
-                </div>
-              ))}
-            </dl>
-            {project.resultsNote ? <p className="mt-2.5 text-xs text-faint">{project.resultsNote}</p> : null}
-          </>
+      <div>
+        <h3 className="text-xl font-semibold tracking-tight">{job.role}</h3>
+        <p className="mt-0.5 text-muted">{job.company}</p>
+        <Points items={first} className="mt-5 max-w-3xl space-y-2.5" />
+        {rest.length ? (
+          <details className="group mt-5">
+            <summary className={summaryClass}>
+              <Chevron />
+              {rest.length} more
+            </summary>
+            <Points items={rest} className="mt-5 max-w-3xl space-y-2.5" />
+          </details>
         ) : null}
-        <ul className="mt-5 space-y-2.5 text-[0.9rem] leading-relaxed text-muted">
-          {project.points.map((p) => (
-            <li key={p} className="relative pl-5 before:absolute before:left-0 before:top-[0.6em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-accent-2/70">
-              {p}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6">
-          <Pills items={project.stack.split(", ")} />
-        </div>
-        <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-          {project.links.map((l) => (
-            <SmartLink key={l.href} href={l.href} className="inline-flex items-center gap-1 text-fg transition-colors hover:text-accent">
-              {l.label}
-              <Arrow />
-            </SmartLink>
-          ))}
-        </p>
+        <p className="mt-6 font-mono text-xs leading-5 text-faint">{job.tags.join(", ")}</p>
       </div>
     </article>
   );
@@ -140,7 +186,7 @@ export function ProjectEntry({ project, index }: { project: Project; index: numb
 
 export function Footer() {
   return (
-    <footer className="mt-28 border-t border-line pt-8 text-sm text-muted">
+    <footer className="mt-24 border-t border-line pt-8 text-sm text-muted">
       <p>
         The quickest way to reach me is email:{" "}
         <a className="link" href={`mailto:${site.email}`}>
