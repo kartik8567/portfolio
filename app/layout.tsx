@@ -18,17 +18,17 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name}, ${site.role}`,
     description: site.description,
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Kartik Kuhar, full-stack and backend developer in New Delhi" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Kartik Kuhar, full-stack software engineer in New Delhi" }],
   },
   twitter: { card: "summary_large_image", title: `${site.name}, ${site.role}`, description: site.description, images: ["/og.png"] },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0b0c",
+  themeColor: "#f7f5f9",
 };
 
-// Runs before the page paints, so a visitor who chose the light theme never sees a dark flash.
-const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
+// Runs before the page paints, so a visitor who chose the dark theme never sees a light flash.
+const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
 
 const person = {
   "@context": "https://schema.org",

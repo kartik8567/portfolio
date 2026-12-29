@@ -87,7 +87,7 @@ function Chevron() {
 const summaryClass =
   "inline-flex cursor-pointer list-none items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm font-medium text-fg transition-colors hover:border-faint";
 
-function Points({ items, className = "" }: { items: string[]; className?: string }) {
+export function Points({ items, className = "" }: { items: string[]; className?: string }) {
   return (
     <ul className={`list-disc pl-5 text-[0.94rem] leading-relaxed text-muted marker:text-faint ${className}`}>
       {items.map((p) => (
@@ -99,8 +99,17 @@ function Points({ items, className = "" }: { items: string[]; className?: string
   );
 }
 
+// The picture at the top of a project page. The folder's front photo grows into it.
+export function Cover({ image }: { image: Project["image"] }) {
+  return (
+    <figure className="cover mt-6 overflow-hidden rounded-2xl border border-line bg-soft">
+      <Image src={image.src} alt={image.alt} width={image.width} height={image.height} priority className="h-auto max-h-[72vh] w-full object-cover object-top" />
+    </figure>
+  );
+}
+
 // "Sales Desk: the CRM a sales team works from" becomes a short title and a line under it.
-function splitName(name: string): [string, string | null] {
+export function splitName(name: string): [string, string | null] {
   const at = name.indexOf(": ");
   if (at === -1) return [name, null];
   const rest = name.slice(at + 2);
@@ -119,7 +128,10 @@ export function ProjectEntry({ project, index }: { project: Project; index: numb
           <p className="mt-4 leading-relaxed text-muted">{project.summary}</p>
           <p className="mt-5 font-mono text-xs leading-5 text-faint">{project.stack}</p>
           <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
-            {project.links.map((l) => (
+            <a href={`/projects/${project.slug}/`} className="link">
+              {title}: how it is built
+            </a>
+            {project.links.filter((l) => l.label === "Code").map((l) => (
               <SmartLink key={l.href} href={l.href}>
                 {l.label === "Code" ? "Code on GitHub" : l.label}
               </SmartLink>
@@ -145,13 +157,6 @@ export function ProjectEntry({ project, index }: { project: Project; index: numb
         </div>
       ) : null}
 
-      <details className="group mt-6" open={index === 0}>
-        <summary className={summaryClass}>
-          <Chevron />
-          How it is built
-        </summary>
-        <Points items={project.points} className="mt-5 grid gap-x-14 gap-y-3 lg:grid-cols-2" />
-      </details>
     </article>
   );
 }

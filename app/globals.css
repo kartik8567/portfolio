@@ -1,7 +1,18 @@
 @import "tailwindcss";
 
-/* Two themes on the same tokens: neutral surfaces, one orange accent. Dark is the default. */
+/* Two themes on the same tokens. Light is the default. Colour is 60-30-10: pale surfaces, blue folders, red and yellow accents. */
 :root {
+  color-scheme: light;
+  --bg: #f7f5f9;
+  --fg: #111113;
+  --muted: #55555f;
+  --faint: #6b6b76;
+  --line: #e1dee6;
+  --soft: #efedf3;
+  --accent: #0a66d8;
+}
+
+:root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0b0b0c;
   --fg: #f4f4f5;
@@ -9,18 +20,7 @@
   --faint: #85858f;
   --line: #26262b;
   --soft: #141417;
-  --accent: #ff8a4c;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #ffffff;
-  --fg: #111113;
-  --muted: #50505a;
-  --faint: #6b6b76;
-  --line: #e3e3e8;
-  --soft: #f5f5f7;
-  --accent: #c2410c;
+  --accent: #5cb0ff;
 }
 
 @theme inline {
@@ -62,10 +62,10 @@ a.link:hover {
 }
 
 /* The theme button shows the sun in dark mode and the moon in light mode. */
-:root[data-theme="light"] .only-dark {
+:root:not([data-theme="dark"]) .only-dark {
   display: none;
 }
-:root:not([data-theme="light"]) .only-light {
+:root[data-theme="dark"] .only-light {
   display: none;
 }
 
@@ -82,5 +82,213 @@ summary::-webkit-details-marker {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* ---- The hero: a diagonal row of folders ---- */
+.hero {
+  position: relative;
+  isolation: isolate; /* keeps the folders below the sticky top bar */
+  overflow: hidden;
+  height: max(660px, calc(100svh - 56px));
+  max-height: 900px;
+}
+.folder-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.folder-stage.is-ready {
+  opacity: 1;
+}
+.folder-stage:active {
+  cursor: grabbing;
+}
+.folder {
+  --w: 212px;
+  --h: 160px;
+  --open: 0;
+  position: absolute;
+  left: calc(var(--w) / -2);
+  top: calc(var(--h) / -2);
+  width: var(--w);
+  height: var(--h);
+  will-change: transform;
+}
+.folder-blue {
+  --top: #8accff;
+  --mid: #4aa6f5;
+  --deep: #1f7fd6;
+}
+.folder-yellow {
+  --top: #ffe07a;
+  --mid: #f9c22e;
+  --deep: #d99a06;
+}
+.folder-red {
+  --top: #ff9a91;
+  --mid: #f8645a;
+  --deep: #cf3d35;
+}
+.folder-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 12px 10px 10px;
+  background: var(--deep);
+}
+.folder-back::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 6px);
+  width: 42%;
+  height: 22px;
+  background: var(--deep);
+  border-radius: 9px 9px 0 0;
+  clip-path: polygon(0 0, 82% 0, 100% 100%, 0 100%);
+}
+.folder-front {
+  position: absolute;
+  inset: 12px 0 0;
+  border-radius: 10px;
+  background: linear-gradient(170deg, var(--top), var(--mid) 70%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -10px 18px rgb(0 0 0 / 0.05);
+  transform-origin: 50% 100%;
+  transform: skewX(calc(var(--open) * 16deg)) scaleY(calc(1 - var(--open) * 0.2));
+}
+.photo {
+  display: none;
+  position: absolute;
+  left: 24%;
+  top: 8%;
+  width: 52%;
+  height: 84%;
+  object-fit: cover;
+  object-position: 0 0;
+  border: 4px solid #fff;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
+  transform-origin: 50% 100%;
+  transition: translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.is-near .photo {
+  display: block;
+}
+.photo-front {
+  transform: translateY(calc(var(--open) * -46%));
+}
+.photo-1 {
+  object-position: 50% 0;
+  transform: translate(calc(var(--open) * -40%), calc(var(--open) * -34%)) rotate(calc(var(--open) * -9deg));
+}
+.photo-2 {
+  object-position: 100% 0;
+  transform: translate(calc(var(--open) * 40%), calc(var(--open) * -34%)) rotate(calc(var(--open) * 9deg));
+}
+.is-near:hover .photo {
+  translate: 0 -10%;
+}
+.folder-list {
+  position: absolute;
+  right: max(20px, calc((100vw - 1120px) / 2 + 32px));
+  bottom: 20px;
+  z-index: 600;
+  width: 410px;
+  padding: 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+.folder-row {
+  display: grid;
+  grid-template-columns: 14px 1.1fr 1.15fr 1.15fr;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.folder-row.is-active {
+  background: #0a66d8;
+  color: #fff;
+}
+.folder-dot {
+  width: 14px;
+  height: 11px;
+  border-radius: 2px 3px 2px 2px;
+  background: linear-gradient(var(--top), var(--mid));
+}
+.folder-arrow {
+  width: 32px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--fg);
+}
+.folder-arrow:hover {
+  border-color: var(--faint);
+}
+@media (max-width: 899px) {
+  .hero {
+    height: auto;
+    max-height: none;
+  }
+  .folder-stage {
+    position: relative;
+    height: 360px;
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  }
+  .folder {
+    --w: 148px;
+    --h: 112px;
+  }
+  .folder-list {
+    position: static;
+    width: auto;
+    padding: 8px 12px 24px;
+  }
+  .folder-row {
+    padding-block: 11px;
+  }
+}
+@media (max-width: 520px) {
+  .folder-row {
+    grid-template-columns: 14px 1fr auto;
+  }
+  .folder-row > :nth-child(3) {
+    display: none;
+  }
+}
+
+/* The front photo of a folder grows into the picture on the project page (browsers without this just change page). */
+@view-transition {
+  navigation: auto;
+}
+.cover {
+  view-transition-name: cover;
+}
+::view-transition-group(cover) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(cover),
+::view-transition-new(cover) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  .photo {
+    transition: none;
   }
 }

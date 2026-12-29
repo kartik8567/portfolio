@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Footer } from "@/components/Parts";
+import { Cover, Footer } from "@/components/Parts";
+import { projects } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Bahi: billing, stock and khata for wholesalers",
@@ -40,6 +41,8 @@ export default function CaseStudy() {
           Kartik Kuhar
         </Link>
       </p>
+
+      <Cover image={projects.find((p) => p.slug === "bahi")!.image} />
 
       <header className="mt-10">
         <h1 className="text-[1.7rem] font-semibold tracking-tight">Bahi</h1>

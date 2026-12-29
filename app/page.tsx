@@ -1,4 +1,5 @@
 import { CopyEmail } from "@/components/CopyEmail";
+import { Folders } from "@/components/Folders";
 import { ProjectEntry, ResultGrid, Section, SmartLink, WorkEntry } from "@/components/Parts";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TopNav } from "@/components/TopNav";
@@ -67,45 +68,49 @@ export default function Home() {
         </div>
       </header>
 
-      <main id="top" className="mx-auto max-w-[1120px] px-5 sm:px-8">
-        <section aria-labelledby="intro-title" className="pb-16 pt-14 sm:pb-20 sm:pt-20">
-          <p className="font-mono text-sm text-muted">Full-stack and backend developer, New Delhi</p>
-          <h1
-            id="intro-title"
-            className="mt-5 max-w-[17ch] text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]"
-          >
-            <span className="sr-only">{site.name}. </span>I build the software a business runs on, and measure what it changes.
-          </h1>
-
-          <div className="mt-10 grid gap-x-16 gap-y-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className="max-w-xl text-lg leading-relaxed text-muted">
-                At <span className="text-fg">360 Digital Transformation</span> I built the CRM the sales team works from,
-                the LLM chatbot on the website, and the lead and WhatsApp pipelines behind them.
-              </p>
-              <p className="mt-6 flex items-start gap-3 text-fg">
-                <span aria-hidden="true" className="mt-[0.55em] h-2 w-2 shrink-0 rounded-full bg-accent" />
-                Open to software engineering, backend and full-stack roles. I can join immediately.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <ResumeButton className="h-11 px-5 text-sm" />
-                <CopyEmail email={site.email} />
-              </div>
-              <p className="mt-6 flex gap-6 text-sm font-medium">
-                <SmartLink href={site.github}>GitHub</SmartLink>
-                <SmartLink href={site.linkedin}>LinkedIn</SmartLink>
-              </p>
-            </div>
-
-            <dl className="self-start border-t border-line text-[0.94rem] lg:col-span-5">
-              {glance.map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[104px_1fr] gap-4 border-b border-line py-3.5">
-                  <dt className="text-faint">{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
+      <main id="top">
+        <section aria-labelledby="intro-title" className="hero">
+          <div className="pointer-events-none relative z-[550] mx-auto max-w-[1120px] px-5 pt-10 sm:px-8 sm:pt-14">
+            <h1
+              id="intro-title"
+              className="max-w-[15ch] text-[2.35rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-5xl lg:text-[3rem]"
+            >
+              <span className="sr-only">{site.name}. </span>I build the software a business runs on.{" "}
+              <span className="text-faint">Every project has its own folder.</span>
+            </h1>
+            <p className="pointer-events-auto mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
+              <ResumeButton className="h-11 px-5" />
+              <SmartLink href={site.github}>GitHub</SmartLink>
+              <SmartLink href={site.linkedin}>LinkedIn</SmartLink>
+            </p>
           </div>
+          <Folders items={projects.map((p) => ({ slug: p.slug, ...p.folder }))} />
+        </section>
+
+        <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+        <section aria-label="About" className="grid gap-x-16 gap-y-10 border-t border-line py-16 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="max-w-xl text-lg leading-relaxed text-muted">
+              I&apos;m <span className="text-fg">Kartik Kuhar</span>, a full-stack software engineer focused on backend and AI. At{" "}
+              <span className="text-fg">360 Digital Transformation</span> I built the company&apos;s RAG chatbot, the CRM behind a
+              51% rise in calls logged per day, and the customer pipeline from first visit to paid enrolment.
+            </p>
+            <p className="mt-6 flex items-start gap-3 text-fg">
+              <span aria-hidden="true" className="mt-[0.55em] h-2 w-2 shrink-0 rounded-full bg-accent" />
+              Open to software engineering, backend, full-stack and AI roles, in Delhi, Bengaluru or remote. I can join immediately.
+            </p>
+            <div className="mt-8">
+              <CopyEmail email={site.email} />
+            </div>
+          </div>
+          <dl className="self-start border-t border-line text-[0.94rem] lg:col-span-5">
+            {glance.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[104px_1fr] gap-4 border-b border-line py-3.5">
+                <dt className="text-faint">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <Section id="results" title="Results" lead="What changed after the work shipped. Each number names where it was measured.">
@@ -115,7 +120,7 @@ export default function Home() {
         <Section
           id="projects"
           title="Projects"
-          lead="Each one ships with tests against a database, Docker Compose and CI. The backends also have a load test."
+          lead="What each one is for and what it changed. Open a folder to see how it is built."
         >
           <div className="divide-y divide-line">
             {projects.map((p, i) => (
@@ -208,6 +213,7 @@ export default function Home() {
         <footer className="border-t border-line py-8 text-sm text-faint">
           Designed and built by Kartik Kuhar with Next.js and Tailwind CSS.
         </footer>
+        </div>
       </main>
     </>
   );

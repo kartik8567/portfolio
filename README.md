@@ -2,8 +2,8 @@
 
 My portfolio: who I am, where I've worked, and the projects I'm proudest of, with a case study on Bahi, my offline-first billing app for wholesalers.
 
-Next.js 16 (App Router) and Tailwind CSS 4, exported as a static site. Light and dark themes follow the system
-setting. All content lives in `lib/data.ts`.
+Next.js 16 (App Router) and Tailwind CSS 4, exported as a static site. The first screen is a row of folders you can
+drag; each opens into its project page. Light by default, with a dark theme. All content lives in `lib/data.ts`.
 
 ```bash
 npm install

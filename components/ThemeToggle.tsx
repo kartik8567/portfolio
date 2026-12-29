@@ -4,8 +4,8 @@
 export function ThemeToggle() {
   function toggle() {
     const root = document.documentElement;
-    const next = root.dataset.theme === "light" ? "dark" : "light";
-    if (next === "light") root.dataset.theme = "light";
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    if (next === "dark") root.dataset.theme = "dark";
     else delete root.dataset.theme;
     try {
       localStorage.setItem("theme", next);
